@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>冰箱管家</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #e0f7f4 0%, #b2e8e0 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            min-height: calc(100vh - 20px);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 头部样式 */
+        .header {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .header .subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .user-info {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* 导航栏 */
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: #6c757d;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-tab.active {
+            color: #4ecdc4;
+            font-weight: 600;
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #4ecdc4;
+        }
+
+        /* 内容区域 */
+        .content {
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #4ecdc4;
+        }
+
+        .card.danger {
+            border-left-color: #e74c3c;
+            background: #fff5f5;
+        }
+
+        .card.warning {
+            border-left-color: #f39c12;
+            background: #fffbf0;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .card-content {
+            font-size: 14px;
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.1);
+        }
+
+        /* 食材列表 */
+        .food-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #4ecdc4;
+            transition: all 0.3s;
+        }
+
+        .food-item.expiring-soon {
+            border-left-color: #e74c3c;
+            background: #fff5f5;
+        }
+
+        .food-item.expired {
+            border-left-color: #95a5a6;
+            opacity: 0.6;
+        }
+
+        .food-info {
+            flex: 1;
+        }
+
+        .food-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .food-meta {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .food-date {
+            text-align: right;
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .food-date.expiring {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .food-date.expired {
+            color: #95a5a6;
+            text-decoration: line-through;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        /* 菜谱卡片 */
+        .recipe-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .recipe-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .recipe-ingredients {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+
+        .recipe-tag {
+            display: inline-block;
+            background: #4ecdc4;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .recipe-tag.missing {
+            background: #f39c12;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            border-top: 2px solid #e9ecef;
+            display: flex;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .bottom-nav-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px;
+            color: #6c757d;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bottom-nav-btn.active {
+            color: #4ecdc4;
+        }
+
+        .bottom-nav-icon {
+            font-size: 20px;
+        }
+
+        /* 登录/注册页面 */
+        .auth-container {
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .auth-logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .auth-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .auth-subtitle {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            border-radius: 25px;
+            padding: 5px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            border-radius: 20px;
+            color: #6c757d;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            background: white;
+            color: #4ecdc4;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 16px;
+        }
+
+        /* 徽章 */
+        .badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        /* 冰箱型号选择 */
+        .fridge-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .fridge-option {
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .fridge-option:hover {
+            border-color: #4ecdc4;
+            background: #f0fffe;
+        }
+
+        .fridge-option.selected {
+            border-color: #4ecdc4;
+            background: #e0f7f4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 登录/注册页面 -->
+        <div id="authPage" class="auth-container">
+            <div class="auth-logo">🧊</div>
+            <h1 class="auth-title">冰箱管家</h1>
+            <p class="auth-subtitle">智能管理您的食材，让生活更健康</p>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">登录</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">注册</button>
+            </div>
+
+            <div id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">用户名</label>
+                    <input type="text" class="form-input" id="loginUsername" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-input" id="loginPassword" placeholder="请输入密码">
+                </div>
+                <button class="btn" onclick="handleLogin()">登录</button>
+            </div>
+
+            <div id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">用户名</label>
+                    <input type="text" class="form-input" id="registerUsername" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-input" id="registerPassword" placeholder="请输入密码">
+                </div>
+                <button class="btn" onclick="handleRegister()">注册</button>
+            </div>
+        </div>
+
+        <!-- 主应用页面 -->
+        <div id="appPage" class="hidden">
+            <!-- 头部 -->
+            <div class="header">
+                <div class="user-info" onclick="showSettings()">⚙️</div>
+                <h1>冰箱管家</h1>
+                <div class="subtitle" id="fridgeModel">我的冰箱</div>
+            </div>
+
+            <!-- 导航栏 -->
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('home')">首页</button>
+                <button class="nav-tab" onclick="switchTab('foods')">食材</button>
+                <button class="nav-tab" onclick="switchTab('recipes')">菜谱</button>
+                <button class="nav-tab" onclick="switchTab('shopping')">采购</button>
+            </div>
+
+            <!-- 内容区域 -->
+            <div class="content">
+                <!-- 首页 -->
+                <div id="homeTab" class="tab-content">
+                    <!-- 过期提醒 -->
+                    <div id="expiringAlert" class="card danger hidden">
+                        <div class="card-title">⚠️ 即将过期提醒</div>
+                        <div class="card-content" id="expiringList"></div>
+                    </div>
+
+                    <!-- 今日推荐 -->
+                    <div class="card">
+                        <div class="card-title">📋 今日推荐</div>
+                        <div class="card-content" id="todayRecipes"></div>
+                    </div>
+
+                    <!-- 食材统计 -->
+                    <div class="card">
+                        <div class="card-title">📊 食材统计</div>
+                        <div class="card-content" id="foodStats"></div>
+                    </div>
+                </div>
+
+                <!-- 食材列表 -->
+                <div id="foodsTab" class="tab-content hidden">
+                    <div id="foodsList"></div>
+                    <div id="emptyFoods" class="empty-state hidden">
+                        <div class="empty-icon">🥬</div>
+                        <div class="empty-text">还没有添加食材<br>点击下方按钮添加</div>
+                    </div>
+                </div>
+
+                <!-- 菜谱推荐 -->
+                <div id="recipesTab" class="tab-content hidden">
+                    <div id="recipesList"></div>
+                </div>
+
+                <!-- 采购规划 -->
+                <div id="shoppingTab" class="tab-content hidden">
+                    <div id="shoppingList"></div>
+                </div>
+            </div>
+
+            <!-- 底部导航 -->
+            <div class="bottom-nav">
+                <button class="bottom-nav-btn active" onclick="switchTab('home')">
+                    <div class="bottom-nav-icon">🏠</div>
+                    <div>首页</div>
+                </button>
+                <button class="bottom-nav-btn" onclick="switchTab('foods')">
+                    <div class="bottom-nav-icon">🥬</div>
+                    <div>食材</div>
+                </button>
+                <button class="bottom-nav-btn" onclick="showAddFood()">
+                    <div class="bottom-nav-icon">➕</div>
+                    <div>添加</div>
+                </button>
+                <button class="bottom-nav-btn" onclick="switchTab('recipes')">
+                    <div class="bottom-nav-icon">🍳</div>
+                    <div>菜谱</div>
+                </button>
+                <button class="bottom-nav-btn" onclick="switchTab('shopping')">
+                    <div class="bottom-nav-icon">🛒</div>
+                    <div>采购</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 添加食材弹窗 -->
+        <div id="addFoodModal" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px;">
+            <div style="background: white; border-radius: 20px; padding: 25px; width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto;">
+                <h2 style="margin-bottom: 20px; font-size: 20px; color: #2c3e50;">添加食材</h2>
+                <div class="form-group">
+                    <label class="form-label">食材名称</label>
+                    <input type="text" class="form-input" id="foodName" placeholder="例如：猪肉">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">分类</label>
+                    <select class="form-select" id="foodCategory">
+                        <option value="肉类">肉类</option>
+                        <option value="蔬菜">蔬菜</option>
+                        <option value="水果">水果</option>
+                        <option value="调料">调料</option>
+                        <option value="主食">主食</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">存放位置</label>
+                    <select class="form-select" id="foodLocation">
+                        <option value="冷藏">冷藏</option>
+                        <option value="冷冻">冷冻</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">购买日期（可选）</label>
+                    <input type="date" class="form-input" id="foodDate">
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn btn-secondary" onclick="closeAddFood()" style="flex: 1;">取消</button>
+                    <button class="btn" onclick="saveFood()" style="flex: 1;">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 设置弹窗 -->
+        <div id="settingsModal" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px;">
+            <div style="background: white; border-radius: 20px; padding: 25px; width: 100%; max-width: 380px;">
+                <h2 style="margin-bottom: 20px; font-size: 20px; color: #2c3e50;">设置</h2>
+                <div class="form-group">
+                    <label class="form-label">冰箱型号</label>
+                    <div class="fridge-options">
+                        <div class="fridge-option" onclick="selectFridge('单门冰箱')">单门冰箱</div>
+                        <div class="fridge-option" onclick="selectFridge('双门冰箱')">双门冰箱</div>
+                        <div class="fridge-option" onclick="selectFridge('三门冰箱')">三门冰箱</div>
+                        <div class="fridge-option" onclick="selectFridge('对开门')">对开门</div>
+                    </div>
+                    <input type="text" class="form-input" id="customFridge" placeholder="或输入自定义型号" style="margin-top: 10px;" onchange="selectFridge(this.value)">
+                </div>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-danger" onclick="handleLogout()">退出登录</button>
+                </div>
+                <div style="margin-top: 10px;">
+                    <button class="btn btn-secondary" onclick="closeSettings()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        let currentUser = null;
+        let foods = [];
+        let fridgeModel = '我的冰箱';
+
+        // 食材保质期规则（天数）
+        const shelfLifeRules = {
+            '肉类': {
+                '冷藏': 3,
+                '冷冻': 90
+            },
+            '蔬菜': {
+                '冷藏': 7,
+                '冷冻': 30
+            },
+            '水果': {
+                '冷藏': 5,
+                '冷冻': 30
+            },
+            '调料': {
+                '冷藏': 180,
+                '冷冻': 365
+            },
+            '主食': {
+                '冷藏': 3,
+                '冷冻': 60
+            },
+            '其他': {
+                '冷藏': 7,
+                '冷冻': 30
+            }
+        };
+
+        // 菜谱数据库
+        const recipes = [
+            {
+                name: '青椒肉丝',
+                ingredients: ['猪肉', '青椒', '调料'],
+                category: '肉类'
+            },
+            {
+                name: '西红柿鸡蛋',
+                ingredients: ['鸡蛋', '西红柿', '调料'],
+                category: '蔬菜'
+            },
+            {
+                name: '蒜蓉西兰花',
+                ingredients: ['西兰花', '蒜', '调料'],
+                category: '蔬菜'
+            },
+            {
+                name: '红烧肉',
+                ingredients: ['猪肉', '调料'],
+                category: '肉类'
+            },
+            {
+                name: '凉拌黄瓜',
+                ingredients: ['黄瓜', '调料'],
+                category: '蔬菜'
+            },
+            {
+                name: '蛋炒饭',
+                ingredients: ['鸡蛋', '米饭', '调料'],
+                category: '主食'
+            },
+            {
+                name: '宫保鸡丁',
+                ingredients: ['鸡肉', '花生', '调料'],
+                category: '肉类'
+            },
+            {
+                name: '麻婆豆腐',
+                ingredients: ['豆腐', '调料'],
+                category: '其他'
+            }
+        ];
+
+        // 初始化
+        function init() {
+            // 检查是否已登录
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = savedUser;
+                const savedFoods = localStorage.getItem(`foods_${currentUser}`);
+                if (savedFoods) {
+                    foods = JSON.parse(savedFoods);
+                }
+                const savedFridge = localStorage.getItem(`fridge_${currentUser}`);
+                if (savedFridge) {
+                    fridgeModel = savedFridge;
+                }
+                showApp();
+            } else {
+                showAuth();
+            }
+        }
+
+        // 显示登录页面
+        function showAuth() {
+            document.getElementById('authPage').classList.remove('hidden');
+            document.getElementById('appPage').classList.add('hidden');
+        }
+
+        // 显示应用页面
+        function showApp() {
+            document.getElementById('authPage').classList.add('hidden');
+            document.getElementById('appPage').classList.remove('hidden');
+            document.getElementById('fridgeModel').textContent = fridgeModel;
+            updateAllViews();
+        }
+
+        // 切换登录/注册标签
+        function switchAuthTab(tab) {
+            const tabs = document.querySelectorAll('.auth-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'login') {
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('registerForm').classList.add('hidden');
+            } else {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('registerForm').classList.remove('hidden');
+            }
+        }
+
+        // 处理登录
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            if (!username || !password) {
+                alert('请输入用户名和密码');
+                return;
+            }
+            
+            // 模拟登录验证
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            if (users[username] && users[username].password === password) {
+                currentUser = username;
+                localStorage.setItem('currentUser', currentUser);
+                
+                // 加载用户数据
+                const savedFoods = localStorage.getItem(`foods_${currentUser}`);
+                if (savedFoods) {
+                    foods = JSON.parse(savedFoods);
+                } else {
+                    foods = [];
+                }
+                
+                const savedFridge = localStorage.getItem(`fridge_${currentUser}`);
+                if (savedFridge) {
+                    fridgeModel = savedFridge;
+                }
+                
+                showApp();
+            } else {
+                alert('用户名或密码错误');
+            }
+        }
+
+        // 处理注册
+        function handleRegister() {
+            const username = document.getElementById('registerUsername').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+            
+            if (!username || !password) {
+                alert('请输入用户名和密码');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            if (users[username]) {
+                alert('用户名已存在');
+                return;
+            }
+            
+            users[username] = { password: password };
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            alert('注册成功，请登录');
+            switchAuthTab('login');
+            document.getElementById('loginUsername').value = username;
+        }
+
+        // 处理退出登录
+        function handleLogout() {
+            if (confirm('确定要退出登录吗？')) {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                closeSettings();
+                showAuth();
+            }
+        }
+
+        // 切换标签页
+        function switchTab(tab) {
+            // 更新导航栏
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // 更新底部导航
+            document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.bottom-nav-btn')?.classList.add('active');
+            
+            // 显示对应内容
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+            document.getElementById(`${tab}Tab`).classList.remove('hidden');
+            
+            // 更新视图
+            if (tab === 'home') {
+                updateHomeView();
+            } else if (tab === 'foods') {
+                updateFoodsView();
+            } else if (tab === 'recipes') {
+                updateRecipesView();
+            } else if (tab === 'shopping') {
+                updateShoppingView();
+            }
+        }
+
+        // 更新所有视图
+        function updateAllViews() {
+            updateHomeView();
+            updateFoodsView();
+            updateRecipesView();
+            updateShoppingView();
+        }
+
+        // 更新首页视图
+        function updateHomeView() {
+            // 更新过期提醒
+            const expiringFoods = getExpiringFoods();
+            const expiringAlert = document.getElementById('expiringAlert');
+            const expiringList = document.getElementById('expiringList');
+            
+            if (expiringFoods.length > 0) {
+                expiringAlert.classList.remove('hidden');
+                expiringList.innerHTML = expiringFoods.map(food => {
+                    const daysLeft = getDaysLeft(food);
+                    return `<div style="margin-bottom: 8px;">
+                        <strong>${food.name}</strong> - 还剩 ${daysLeft} 天过期
+                    </div>`;
+                }).join('');
+            } else {
+                expiringAlert.classList.add('hidden');
+            }
+            
+            // 更新今日推荐
+            const recommendedRecipes = getRecommendedRecipes();
+            const todayRecipes = document.getElementById('todayRecipes');
+            if (recommendedRecipes.length > 0) {
+                todayRecipes.innerHTML = recommendedRecipes.slice(0, 2).map(recipe => {
+                    return `<div style="margin-bottom: 10px;">
+                        <strong>${recipe.name}</strong><br>
+                        <span style="font-size: 12px; color: #6c757d;">${recipe.ingredients.join('、')}</span>
+                    </div>`;
+                }).join('');
+            } else {
+                todayRecipes.innerHTML = '<div style="color: #6c757d;">暂无推荐，请先添加食材</div>';
+            }
+            
+            // 更新食材统计
+            const stats = getFoodStats();
+            const foodStats = document.getElementById('foodStats');
+            foodStats.innerHTML = `
+                <div style="display: flex; justify-content: space-around; text-align: center;">
+                    <div>
+                        <div style="font-size: 24px; font-weight: 600; color: #4ecdc4;">${stats.total}</div>
+                        <div style="font-size: 12px; color: #6c757d;">总食材</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 24px; font-weight: 600; color: #e74c3c;">${stats.expiring}</div>
+                        <div style="font-size: 12px; color: #6c757d;">即将过期</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 24px; font-weight: 600; color: #f39c12;">${stats.categories}</div>
+                        <div style="font-size: 12px; color: #6c757d;">分类数</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 更新食材列表视图
+        function updateFoodsView() {
+            const foodsList = document.getElementById('foodsList');
+            const emptyFoods = document.getElementById('emptyFoods');
+            
+            if (foods.length === 0) {
+                foodsList.innerHTML = '';
+                emptyFoods.classList.remove('hidden');
+            } else {
+                emptyFoods.classList.add('hidden');
+                foodsList.innerHTML = foods.map((food, index) => {
+                    const daysLeft = getDaysLeft(food);
+                    const isExpiring = daysLeft <= 3 && daysLeft > 0;
+                    const isExpired = daysLeft <= 0;
+                    
+                    let dateClass = '';
+                    let itemClass = 'food-item';
+                    if (isExpired) {
+                        dateClass = 'expired';
+                        itemClass += ' expired';
+                    } else if (isExpiring) {
+                        dateClass = 'expiring';
+                        itemClass += ' expiring-soon';
+                    }
+                    
+                    return `
+                        <div class="${itemClass}">
+                            <div class="food-info">
+                                <div class="food-name">${food.name}</div>
+                                <div class="food-meta">${food.category} · ${food.location}</div>
+                            </div>
+                            <div class="food-date ${dateClass}">
+                                ${isExpired ? '已过期' : isExpiring ? `剩${daysLeft}天` : `${daysLeft}天后过期`}
+                            </div>
+                            <button class="delete-btn" onclick="deleteFood(${index})">删除</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 更新菜谱视图
+        function updateRecipesView() {
+            const recipesList = document.getElementById('recipesList');
+            const recommendedRecipes = getRecommendedRecipes();
+            
+            if (recommendedRecipes.length === 0) {
+                recipesList.innerHTML = '<div class="empty-state"><div class="empty-icon">🍳</div><div class="empty-text">暂无推荐菜谱<br>请先添加食材</div></div>';
+            } else {
+                recipesList.innerHTML = recommendedRecipes.slice(0, 3).map(recipe => {
+                    return `
+                        <div class="recipe-card">
+                            <div class="recipe-title">${recipe.name}</div>
+                            <div class="recipe-ingredients">
+                                所需食材：${recipe.ingredients.map(ing => `<span class="recipe-tag">${ing}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 更新采购视图
+        function updateShoppingView() {
+            const shoppingList = document.getElementById('shoppingList');
+            const shoppingRecipe = getShoppingRecipe();
+            
+            if (!shoppingRecipe) {
+                shoppingList.innerHTML = '<div class="empty-state"><div class="empty-icon">🛒</div><div class="empty-text">暂无采购建议<br>您的食材很充足</div></div>';
+            } else {
+                const missing = shoppingRecipe.missing;
+                shoppingList.innerHTML = `
+                    <div class="card">
+                        <div class="card-title">💡 推荐菜谱</div>
+                        <div class="card-content">
+                            <div style="font-size: 18px; font-weight: 600; margin-bottom: 10px;">${shoppingRecipe.name}</div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 14px; color: #6c757d; margin-bottom: 8px;">已有食材：</div>
+                                ${shoppingRecipe.have.map(ing => `<span class="recipe-tag">${ing}</span>`).join('')}
+                            </div>
+                            <div>
+                                <div style="font-size: 14px; color: #6c757d; margin-bottom: 8px;">需要采购：</div>
+                                ${missing.map(ing => `<span class="recipe-tag missing">${ing}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // 获取即将过期的食材
+        function getExpiringFoods() {
+            return foods.filter(food => {
+                const daysLeft = getDaysLeft(food);
+                return daysLeft <= 3 && daysLeft > 0;
+            });
+        }
+
+        // 获取推荐菜谱（基于现有食材）
+        function getRecommendedRecipes() {
+            const availableIngredients = foods.map(f => f.name.toLowerCase());
+            
+            return recipes.filter(recipe => {
+                return recipe.ingredients.every(ing => 
+                    availableIngredients.some(available => 
+                        available.includes(ing.toLowerCase()) || ing.toLowerCase().includes(available)
+                    )
+                );
+            });
+        }
+
+        // 获取采购建议（差一点就能做的菜）
+        function getShoppingRecipe() {
+            const availableIngredients = foods.map(f => f.name.toLowerCase());
+            
+            // 找到只缺1-2个食材的菜谱
+            for (const recipe of recipes) {
+                const missing = recipe.ingredients.filter(ing => 
+                    !availableIngredients.some(available => 
+                        available.includes(ing.toLowerCase()) || ing.toLowerCase().includes(available)
+                    )
+                );
+                
+                if (missing.length > 0 && missing.length <= 2) {
+                    const have = recipe.ingredients.filter(ing => 
+                        availableIngredients.some(available => 
+                            available.includes(ing.toLowerCase()) || ing.toLowerCase().includes(available)
+                        )
+                    );
+                    
+                    return {
+                        name: recipe.name,
+                        have: have,
+                        missing: missing
+                    };
+                }
+            }
+            
+            return null;
+        }
+
+        // 获取食材统计
+        function getFoodStats() {
+            const categories = new Set(foods.map(f => f.category));
+            return {
+                total: foods.length,
+                expiring: getExpiringFoods().length,
+                categories: categories.size
+            };
+        }
+
+        // 计算剩余天数
+        function getDaysLeft(food) {
+            let expiryDate;
+            
+            if (food.purchaseDate) {
+                // 如果用户输入了购买日期，使用规则计算过期日期
+                const purchaseDate = new Date(food.purchaseDate);
+                const shelfLife = shelfLifeRules[food.category]?.[food.location] || 7;
+                expiryDate = new Date(purchaseDate);
+                expiryDate.setDate(expiryDate.getDate() + shelfLife);
+            } else {
+                // 如果没有输入日期，使用默认规则
+                const shelfLife = shelfLifeRules[food.category]?.[food.location] || 7;
+                expiryDate = new Date();
+                expiryDate.setDate(expiryDate.getDate() + shelfLife);
+            }
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            expiryDate.setHours(0, 0, 0, 0);
+            
+            const diffTime = expiryDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            return diffDays;
+        }
+
+        // 显示添加食材弹窗
+        function showAddFood() {
+            document.getElementById('addFoodModal').classList.remove('hidden');
+            // 重置表单
+            document.getElementById('foodName').value = '';
+            document.getElementById('foodCategory').value = '肉类';
+            document.getElementById('foodLocation').value = '冷藏';
+            document.getElementById('foodDate').value = '';
+        }
+
+        // 关闭添加食材弹窗
+        function closeAddFood() {
+            document.getElementById('addFoodModal').classList.add('hidden');
+        }
+
+        // 保存食材
+        function saveFood() {
+            const name = document.getElementById('foodName').value.trim();
+            const category = document.getElementById('foodCategory').value;
+            const location = document.getElementById('foodLocation').value;
+            const purchaseDate = document.getElementById('foodDate').value;
+            
+            if (!name) {
+                alert('请输入食材名称');
+                return;
+            }
+            
+            const food = {
+                name: name,
+                category: category,
+                location: location,
+                purchaseDate: purchaseDate || null,
+                addDate: new Date().toISOString().split('T')[0]
+            };
+            
+            foods.push(food);
+            saveFoods();
+            closeAddFood();
+            updateAllViews();
+            
+            // 更新底部导航状态
+            switchTab('foods');
+        }
+
+        // 删除食材
+        function deleteFood(index) {
+            if (confirm('确定要删除这个食材吗？')) {
+                foods.splice(index, 1);
+                saveFoods();
+                updateAllViews();
+            }
+        }
+
+        // 保存食材数据
+        function saveFoods() {
+            if (currentUser) {
+                localStorage.setItem(`foods_${currentUser}`, JSON.stringify(foods));
+            }
+        }
+
+        // 显示设置
+        function showSettings() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+            // 选中当前冰箱型号
+            document.querySelectorAll('.fridge-option').forEach(opt => {
+                if (opt.textContent === fridgeModel) {
+                    opt.classList.add('selected');
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+            document.getElementById('customFridge').value = '';
+        }
+
+        // 关闭设置
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        // 选择冰箱型号
+        function selectFridge(model) {
+            if (typeof model === 'string') {
+                fridgeModel = model;
+            } else {
+                fridgeModel = event.target.textContent;
+            }
+            
+            // 更新选中状态
+            document.querySelectorAll('.fridge-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            if (event && event.target.classList.contains('fridge-option')) {
+                event.target.classList.add('selected');
+            }
+            
+            // 保存
+            if (currentUser) {
+                localStorage.setItem(`fridge_${currentUser}`, fridgeModel);
+            }
+            
+            // 更新显示
+            document.getElementById('fridgeModel').textContent = fridgeModel;
+        }
+
+        // 点击弹窗外部关闭
+        document.getElementById('addFoodModal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAddFood();
+            }
+        });
+
+        document.getElementById('settingsModal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSettings();
+            }
+        });
+
+        // 初始化应用
+        init();
+    </script>
+</body>
+</html>
